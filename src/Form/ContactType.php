@@ -28,8 +28,8 @@ final class ContactType extends AbstractType
                 'mapped' => false,
                 'constraints' => [new IsTrue(message: 'Votre accord est nécessaire pour recevoir nos actualités.')],
             ])
-            // Hidden from visitors; only bots fill it in.
-            ->add('website', TextType::class, ['mapped' => false, 'required' => false, 'attr' => ['tabindex' => -1, 'autocomplete' => 'off']])
+            // Hidden from visitors; only bots tick it. Not a text field: browsers autofill those, even hidden.
+            ->add('trap', CheckboxType::class, ['label' => false, 'mapped' => false, 'required' => false, 'attr' => ['tabindex' => -1, 'autocomplete' => 'off']])
         ;
     }
 
