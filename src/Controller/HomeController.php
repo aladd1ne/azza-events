@@ -32,13 +32,15 @@ final class HomeController extends AbstractController
             $response->setStatusCode($status);
         }
 
+        // Never pretend it worked: a visitor caught by mistake must know they are not registered.
+        if ($form->isSubmitted() && true === $form->get('trap')->getData()) {
+            $form->addError(new FormError("Votre inscription n'a pas pu être enregistrée. Rechargez la page, puis réessayez."));
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
-            // Bots get the same answer as everyone else, but are not saved.
-            if (null === $form->get('website')->getData()) {
-                $contact->setEvent($event);
-                $entityManager->persist($contact);
-                $entityManager->flush();
-            }
+            $contact->setEvent($event);
+            $entityManager->persist($contact);
+            $entityManager->flush();
             $this->addFlash('success', 'Merci, vos coordonnées sont enregistrées. À très bientôt !');
 
             return $this->redirectToRoute('app_home', ['_fragment' => 'inscription'], Response::HTTP_SEE_OTHER);

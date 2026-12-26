@@ -121,7 +121,8 @@
                 {% if confirmations is not empty %}
                     <div class="form form--done" role="status">
                         <p>{{ confirmations|join(' ') }}</p>
-                        <a href="{{ path('app_home', {_fragment: 'inscription'}) }}">Inscrire une autre personne</a>
+                        {# The parameter makes the address differ from the current one, otherwise the browser only scrolls. #}
+                        <a href="{{ path('app_home', {nouveau: 1, _fragment: 'inscription'}) }}">Inscrire une autre personne</a>
                     </div>
                 {% else %}
                     {{ form_start(form, {attr: {class: 'form', 'data-contact-form': ''}}) }}
@@ -138,7 +139,7 @@
                             <p class="field__error" id="consent-error">{{ form.consent.vars.errors|map(e => e.message)|join(' ') }}</p>
                         </div>
                         <input type="hidden" name="{{ guard_field }}" value="{{ guard_token }}">
-                        <div class="form__trap" aria-hidden="true">{{ form_row(form.website) }}</div>
+                        <div class="form__trap" aria-hidden="true">{{ form_widget(form.trap) }}</div>
                         <button class="button button--large button--arrow field--wide" type="submit">Rester informé</button>
                         <p class="form__status field--wide" role="status">
                             {{- form.vars.errors|map(e => e.message)|join(' ') -}}

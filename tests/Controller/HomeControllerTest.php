@@ -71,6 +71,45 @@ final class HomeControllerTest extends DatabaseWebTestCase
         self::assertSame('Ultra Boreas 2026', (string) $contacts[0]->getEvent());
     }
 
+    public function testHasNoHiddenTextFieldThatBrowsersCouldAutofill(): void
+    {
+        $this->client->request('GET', '/');
+
+        self::assertSelectorCount(1, '.form__trap input');
+        self::assertSelectorExists('.form__trap input[type="checkbox"]:not([checked])');
+    }
+
+    public function testSubmittedContactAppearsInTheBackOffice(): void
+    {
+        $this->createEvent('Ultra Boreas 2026', true);
+        $this->openForm();
+        $this->client->submitForm('Rester informé', self::VALID);
+        self::assertResponseRedirects('/#inscription', 303);
+
+        $this->logInAsAdmin();
+        $this->client->request('GET', '/admin/contact');
+
+        self::assertResponseIsSuccessful();
+        foreach (['Amine', 'Trabelsi', '20 123 456', 'Bizerte', 'Ultra Boreas 2026'] as $value) {
+            self::assertSelectorTextContains('table tbody', $value);
+        }
+    }
+
+    public function testAnotherPersonCanRegisterAfterTheConfirmation(): void
+    {
+        $this->openForm();
+        $this->client->submitForm('Rester informé', self::VALID);
+        $link = $this->client->followRedirect()->selectLink('Inscrire une autre personne');
+
+        // Same address as the current page: the browser would scroll instead of loading the form.
+        self::assertSame('/?nouveau=1#inscription', $link->attr('href'));
+
+        $this->client->click($link->link());
+        self::assertSelectorExists('[data-contact-form]');
+        self::assertSelectorNotExists('.form--done');
+        self::assertInputValueSame('contact[firstName]', '');
+    }
+
     public function testRejectsInvalidDataAndMissingConsent(): void
     {
         $this->openForm();
@@ -82,12 +121,14 @@ final class HomeControllerTest extends DatabaseWebTestCase
         self::assertSame(0, $this->entityManager->getRepository(Contact::class)->count());
     }
 
-    public function testIgnoresBots(): void
+    public function testRefusesBotsWithoutPretendingToSave(): void
     {
         $this->openForm();
-        $this->client->submitForm('Rester informé', ['contact[website]' => 'https://spam.example'] + self::VALID);
+        $this->client->submitForm('Rester informé', ['contact[trap]' => '1'] + self::VALID);
 
-        self::assertResponseRedirects();
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.form__status', "n'a pas pu être enregistrée");
+        self::assertSelectorNotExists('.form--done');
         self::assertSame(0, $this->entityManager->getRepository(Contact::class)->count());
     }
 
