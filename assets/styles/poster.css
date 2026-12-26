@@ -1,0 +1,30 @@
+/* One unit follows the smaller side of the screen or sheet, so the poster fits a phone, a TV and an A4 page alike. */
+:root { --u: min(1vw, .7vh); }
+
+@page { size: A4 portrait; margin: 0; }
+
+.poster {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    text-align: center;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+
+.poster__top { position: relative; flex: none; padding: calc(var(--u) * 6) 20px calc(var(--u) * 17); background: var(--brand-gradient); }
+.poster__lettering { width: calc(var(--u) * 42); margin: 0 auto calc(var(--u) * 3); }
+.poster h1 { color: #fff; font-size: calc(var(--u) * 9.4); }
+.poster__edge { position: absolute; inset: auto 0 -1px; width: 100%; height: calc(var(--u) * 13); }
+
+.poster__bottom { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
+.poster__code { width: calc(var(--u) * 58); }
+.poster__call { color: var(--maroon); font-size: calc(var(--u) * 5.4); font-weight: 800; line-height: 1.2; }
+.poster__address { color: var(--red); font-size: calc(var(--u) * 3.6); font-weight: 700; }
+
+.poster-tools { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 10px; }
+.poster-tools [hidden] { display: none; }
+
+@media print { .poster-tools { display: none; } }
+@media (display-mode: fullscreen) { .poster-tools { display: none; } }

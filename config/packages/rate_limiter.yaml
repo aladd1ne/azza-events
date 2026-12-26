@@ -1,0 +1,15 @@
+framework:
+    rate_limiter:
+        # Generous on purpose: at an event, many visitors share the same mobile network or the stand's tablet.
+        contact_form:
+            policy: sliding_window
+            limit: 60
+            interval: '10 minutes'
+
+when@test:
+    framework:
+        rate_limiter:
+            contact_form:
+                policy: sliding_window
+                limit: 5
+                interval: '10 minutes'

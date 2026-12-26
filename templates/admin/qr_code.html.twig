@@ -1,0 +1,23 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title 'QR code' %}
+
+{% block main %}
+    {% if is_local %}
+        <div class="alert alert-warning" role="alert">
+            <strong>N'imprimez pas ce QR code :</strong> il mène à {{ app.request.httpHost }}, une adresse qui ne fonctionne que sur cet ordinateur.
+            Ouvrez cette page depuis le site en ligne pour obtenir le bon.
+        </div>
+    {% endif %}
+
+    <p>En le scannant, vos visiteurs arrivent directement sur le formulaire du site. Il reste valable pour tous vos événements.</p>
+    <p>Adresse : <a href="{{ target }}" target="_blank" rel="noopener">{{ target }}</a></p>
+
+    <img src="{{ path('admin_qr_code_image', {_format: 'svg'}) }}" alt="QR code vers le formulaire du site" width="320" height="320" class="border rounded mb-4 d-block">
+
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="{{ path('admin_qr_code_poster') }}" target="_blank">Afficher ou imprimer l'affiche</a>
+        <a class="btn btn-secondary" href="{{ path('admin_qr_code_image', {_format: 'png', download: 1}) }}">Télécharger en PNG</a>
+        <a class="btn btn-secondary" href="{{ path('admin_qr_code_image', {_format: 'svg', download: 1}) }}">Télécharger en SVG (imprimeur)</a>
+    </div>
+{% endblock %}

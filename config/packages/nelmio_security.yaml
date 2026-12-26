@@ -1,0 +1,31 @@
+nelmio_security:
+    # Browsers only run scripts that come from this application and carry the nonce of the current page.
+    csp:
+        hash:
+            algorithm: sha256
+        enforce:
+            level1_fallback: false
+            browser_adaptive:
+                enabled: false
+            default-src: ['self']
+            script-src: ['self', 'strict-dynamic']
+            style-src: ['self']
+            img-src: ['self', 'data:', 'blob:']
+            font-src: ['self', 'data:']
+            object-src: ['none']
+            base-uri: ['none']
+            form-action: ['self']
+            frame-ancestors: ['none']
+    clickjacking:
+        paths:
+            '^/.*': DENY
+    content_type:
+        nosniff: true
+    referrer_policy:
+        enabled: true
+        policies: ['same-origin']
+
+when@prod:
+    nelmio_security:
+        forced_ssl:
+            hsts_max_age: 31536000

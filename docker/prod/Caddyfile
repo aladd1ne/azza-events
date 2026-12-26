@@ -1,0 +1,36 @@
+{
+	servers {
+		# 192.0.2.1 is a reserved address nobody can use: by default, no proxy is trusted.
+		trusted_proxies static {$TRUSTED_PROXIES:192.0.2.1/32}
+	}
+}
+
+# A domain name enables HTTPS with automatic certificates; ":80" is for a server that already has a proxy.
+{$SITE_ADDRESS} {
+	root * /var/www/html/public
+	encode zstd gzip
+	header -Server
+
+	request_body {
+		max_size 100MB
+	}
+
+	# These file names change with their content.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	# Uploaded photos are only ever served as files.
+	handle /uploads/* {
+		header Cache-Control "public, max-age=2592000"
+		header X-Content-Type-Options nosniff
+		header Content-Security-Policy "default-src 'none'"
+		file_server
+	}
+
+	handle {
+		php_fastcgi php:9000 {
+			header_down -X-Powered-By
+		}
+		file_server
+	}
+}

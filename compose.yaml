@@ -1,0 +1,47 @@
+# Local development stack. The database credentials are for development only.
+name: azza_events
+
+services:
+  php:
+    build:
+      context: .
+      target: dev
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:stable-alpine
+    ports:
+      - "${HTTP_PORT:-3400}:80"
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: azza_events
+      MYSQL_USER: azza
+      MYSQL_PASSWORD: azza
+    ports:
+      - "127.0.0.1:${DB_PORT:-3407}:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      # TCP, so the temporary socket-only server used during first init doesn't count as healthy.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uazza", "-pazza"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db_data:

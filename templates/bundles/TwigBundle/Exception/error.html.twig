@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Azza{% endblock %}
+
+{% block body %}
+    <main class="wrap error-page">
+        <img src="{{ asset('images/logo-azza.svg') }}" alt="Azza" width="194" height="89">
+        <h1>{{ status_code == 404 ? "Cette page n'existe pas" : 'Un problème est survenu' }}</h1>
+        <p>{{ status_code == 404 ? "L'adresse est peut-être incomplète." : 'Réessayez dans quelques instants.' }}</p>
+        <a class="button button--large" href="/">Retour à l'accueil</a>
+    </main>
+{% endblock %}

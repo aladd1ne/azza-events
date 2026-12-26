@@ -1,0 +1,168 @@
+{% extends 'base.html.twig' %}
+
+{% macro field(field, wide = false) %}
+    {% set error_id = field.vars.id ~ '-error' %}
+    <div class="field{{ wide ? ' field--wide' }}">
+        {{ form_label(field) }}
+        {{ form_widget(field, {attr: {'aria-describedby': error_id, 'aria-invalid': field.vars.valid ? 'false' : 'true'}}) }}
+        <p class="field__error" id="{{ error_id }}">{{ field.vars.errors|map(e => e.message)|join(' ') }}</p>
+    </div>
+{% endmacro %}
+
+
+{% block title %}Azza, depuis 1996 : rencontrez-nous{% endblock %}
+{% block description %}Bsissa, zgougou, zrir, sorgho et cafés : découvrez Azza, maison bizertine depuis 1996, et l'événement où la retrouver en ce moment.{% endblock %}
+
+{% block body %}
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+    <header class="site-header">
+        <div class="wrap site-header__inner">
+            <a href="{{ path('app_home') }}"><img src="{{ asset('images/logo-azza.svg') }}" alt="Azza" width="122" height="56"></a>
+            <nav aria-label="Navigation principale">
+                <a class="nav-link" href="#histoire">Qui est Azza ?</a>
+                <a class="nav-link" href="#magasins">Nos magasins</a>
+                {% if event %}<a class="nav-link" href="#evenement">L'événement</a>{% endif %}
+                <a class="button" href="#inscription">Rester informé</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenu">
+        <section class="hero">
+            <div class="wrap hero__inner">
+                <div class="hero__copy">
+                    <h1>Azza vient à votre rencontre</h1>
+                    <p>Bsissa, zgougou, zrir, sorgho, cafés : retrouvez-nous {{ event ? "à l'événement " ~ event.name : 'à nos prochains événements' }}.</p>
+                    <a class="button button--large button--light button--arrow" href="#inscription">Rester informé</a>
+                </div>
+                <img class="hero__lettering" src="{{ asset('images/lettrage-azza.svg') }}" alt="" width="1190" height="620">
+            </div>
+            <svg class="hero__edge" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+                <path fill="#fff" d="M0 161V150C360 60 900 10 1440 100V161Z"/>
+                <path fill="#f5a601" d="M0 104C360 32 900-6 1440 90V101C900 11 360 61 0 151Z"/>
+            </svg>
+            <img class="hero__range" src="{{ asset('images/gamme-azza.png') }}" alt="La gamme Azza : zrir, bsissa, pâtes instantanées au zgougou, à la pistache et à la noisette, sorgho et café" width="1702" height="402">
+        </section>
+
+        <section id="histoire" class="story wrap">
+            <p class="story__year"><span>Depuis</span> 1996</p>
+            <div class="story__copy">
+                <h2>Qui est Azza ?</h2>
+                <p>Azza est une société tunisienne installée à Bizerte. Depuis 1996, elle sélectionne des produits authentiques et rigoureusement contrôlés.</p>
+                <p>Sa gamme allie tradition et innovation : bsissa, zgougou, zrir, sorgho, cafés, fruits secs grillés et pâtes aux différents goûts.</p>
+                <img src="{{ asset('images/accroche-azza.webp') }}" alt="الخير و البركة" lang="ar" width="320" loading="lazy">
+            </div>
+        </section>
+
+        {{ include('home/_stores.html.twig', {
+            stores: [
+                {name: 'Bizerte', x: 403.7, y: 184.9, left: true},
+                {name: 'Ras Jebel', x: 491.2, y: 209.7, left: false},
+                {name: 'Mnihla', x: 488.6, y: 365.8, left: true},
+            ],
+            routes: [
+                {path: 'M403.7 184.9Q452 105 491.2 209.7', arrow: 'translate(449.7 151.2) rotate(15.8)'},
+                {path: 'M491.2 209.7Q596 280 488.6 365.8', arrow: 'translate(542.9 283.9) rotate(91)'},
+            ],
+        }, with_context = false) }}
+
+        {% if event %}
+            <section id="evenement" class="wrap">
+                <div class="event">
+                    <div class="event__title">
+                        <p>Retrouvez-nous à</p>
+                        <h2>{{ event.name }}</h2>
+                        {% if event.summary %}<p class="event__summary">{{ event.summary }}</p>{% endif %}
+                    </div>
+                    <dl class="event__details">
+                        {% set several_days = event.endsOn and event.endsOn != event.startsOn %}
+                        <div>
+                            <dt>Quand</dt>
+                            <dd>
+                                {% if several_days %}
+                                    Du <time datetime="{{ event.startsOn|date('Y-m-d') }}">{{ event.startsOn|format_date(pattern: 'd MMMM y', locale: 'fr') }}</time>
+                                    au <time datetime="{{ event.endsOn|date('Y-m-d') }}">{{ event.endsOn|format_date(pattern: 'd MMMM y', locale: 'fr') }}</time>
+                                {% else %}
+                                    <time datetime="{{ event.startsOn|date('Y-m-d') }}">{{ event.startsOn|format_date(pattern: 'EEEE d MMMM y', locale: 'fr')|capitalize }}</time>
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div><dt>Où</dt><dd>{{ event.location }}</dd></div>
+                        {% for detail in event.details %}
+                            <div><dt>{{ detail.label }}</dt><dd>{{ detail.value }}</dd></div>
+                        {% endfor %}
+                    </dl>
+                    {% if event.photos is not empty %}
+                        <style nonce="{{ csp_nonce('style') }}">
+                            {% for photo in event.photos %}
+                                .photo-{{ photo.id }} { --ratio: {{ (photo.width / photo.height)|round(3) }}; }
+                            {% endfor %}
+                        </style>
+                        <div class="event__photos">
+                            {% for photo in event.photos %}
+                                <img src="{{ asset('uploads/events/' ~ photo.filename) }}" alt="{{ photo.description }}" width="{{ photo.width }}" height="{{ photo.height }}" class="photo-{{ photo.id }}" loading="lazy">
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
+
+        <section id="inscription" class="signup">
+            <div class="wrap signup__inner">
+                <div class="signup__copy">
+                    <h2>Restons en contact</h2>
+                    <p>Laissez-nous vos coordonnées. Nous vous préviendrons de nos prochains événements et de nos nouveautés.</p>
+                    <img src="{{ asset('images/illustration-azza.svg') }}" alt="" width="300" loading="lazy">
+                </div>
+
+                {% set confirmations = app.flashes('success') %}
+                {% if confirmations is not empty %}
+                    <div class="form form--done" role="status">
+                        <p>{{ confirmations|join(' ') }}</p>
+                        <a href="{{ path('app_home', {_fragment: 'inscription'}) }}">Inscrire une autre personne</a>
+                    </div>
+                {% else %}
+                    {{ form_start(form, {attr: {class: 'form', 'data-contact-form': ''}}) }}
+                        {{ _self.field(form.firstName) }}
+                        {{ _self.field(form.lastName) }}
+                        {{ _self.field(form.phone) }}
+                        {{ _self.field(form.city) }}
+                        {{ _self.field(form.email, true) }}
+                        <div class="field field--wide">
+                            <label class="consent">
+                                {{ form_widget(form.consent, {attr: {'aria-describedby': 'consent-error', 'aria-invalid': form.consent.vars.valid ? 'false' : 'true'}}) }}
+                                <span>{{ form.consent.vars.label }}</span>
+                            </label>
+                            <p class="field__error" id="consent-error">{{ form.consent.vars.errors|map(e => e.message)|join(' ') }}</p>
+                        </div>
+                        <input type="hidden" name="{{ guard_field }}" value="{{ guard_token }}">
+                        <div class="form__trap" aria-hidden="true">{{ form_row(form.website) }}</div>
+                        <button class="button button--large button--arrow field--wide" type="submit">Rester informé</button>
+                        <p class="form__status field--wide" role="status">
+                            {{- form.vars.errors|map(e => e.message)|join(' ') -}}
+                        </p>
+                    {{ form_end(form) }}
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap site-footer__inner">
+            <img src="{{ asset('images/logo-azza.svg') }}" alt="Azza" width="122" height="56">
+            <address>
+                Sté Azza s.a.r.l<br>
+                25 rue Hassan Nouri, Bizerte<br>
+                <a href="tel:+21628709193">28 709 193</a>
+            </address>
+            <ul>
+                <li><a href="https://azzafood.tn/">azzafood.tn</a></li>
+                <li><a href="https://www.facebook.com/profile.php?id=61559620645251">Facebook</a></li>
+                <li><a href="https://www.instagram.com/magasin.azza/">Instagram</a></li>
+            </ul>
+            <p>&copy; {{ 'now'|date('Y') }} Société Azza. Tous droits réservés.</p>
+        </div>
+    </footer>
+{% endblock %}

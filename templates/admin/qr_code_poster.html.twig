@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Affiche QR code Azza</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-azza.svg') }}">
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        <link rel="stylesheet" href="{{ asset('styles/poster.css') }}">
+    </head>
+    <body>
+        <main class="poster">
+            <div class="poster__top">
+                <img class="poster__lettering" src="{{ asset('images/lettrage-azza.svg') }}" alt="Azza" width="1190" height="620">
+                <h1>Restons en contact</h1>
+                <svg class="poster__edge" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+                    <path fill="#fff" d="M0 161V150C360 60 900 10 1440 100V161Z"/>
+                    <path fill="#f5a601" d="M0 104C360 32 900-6 1440 90V101C900 11 360 61 0 151Z"/>
+                </svg>
+            </div>
+            <div class="poster__bottom">
+                <img class="poster__code" src="{{ path('admin_qr_code_image', {_format: 'svg'}) }}" alt="QR code vers le formulaire du site" width="1600" height="1600">
+                <p class="poster__call">Scannez avec votre téléphone</p>
+                <p class="poster__address">{{ host }}</p>
+            </div>
+        </main>
+
+        <div class="poster-tools">
+            <button class="button" type="button" id="print">Imprimer</button>
+            <button class="button" type="button" id="fullscreen">Plein écran</button>
+        </div>
+
+        <script nonce="{{ csp_nonce('script') }}">
+            document.getElementById('print').addEventListener('click', () => window.print());
+            const fullscreen = document.getElementById('fullscreen');
+            fullscreen.hidden = !document.fullscreenEnabled;
+            fullscreen.addEventListener('click', () => document.documentElement.requestFullscreen());
+        </script>
+    </body>
+</html>
